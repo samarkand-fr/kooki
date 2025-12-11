@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sound Start - Memory Match</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Varela+Round&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/memory.css">
+</head>
+
+<body>
+
+    <canvas id="confetti"></canvas>
+
+    <header>
+        <div class="header-left" style="display:flex; gap:15px; align-items:center;">
+            <button class="home-btn" onclick="handleNavigation('index.html')">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                    <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                </svg>
+            </button>
+            <div
+                style="display: flex; align-items: center; gap: 12px; background: var(--bg-color); padding: 6px 12px; border-radius: 20px; box-shadow: var(--neumorph-btn);">
+                <div class="avatar"
+                    style="width: 40px; height: 40px; border-radius: 50%; overflow: hidden; border: 2px solid white; display: flex; align-items: center; justify-content: center;">
+                    <img src="images/kooki.png" alt="Kooki Avatar">
+                </div>
+                <div
+                    style="font-weight: 800; color: #EC407A; font-size: 1.1rem; font-family: 'Fredoka One', cursive; letter-spacing: 1px;">
+                    Kooki</div>
+            </div>
+        </div>
+        <div class="score-pill">
+            <svg class="star-icon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                <path
+                    d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+            </svg>
+            <span id="scoreVal">0</span>
+        </div>
+    </header>
+
+    <main>
+        <button class="audio-btn" onclick="soundManager.speak('Watch the colors and repeat the sound!')">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            </svg>
+        </button>
+
+        <div class="instruction" id="statusText">Press Start!</div>
+
+        <div class="game-board locked" id="gameBoard">
+            <button class="simon-btn btn-red" id="btn-red" onclick="handleInput('red')">1</button>
+            <button class="simon-btn btn-blue" id="btn-blue" onclick="handleInput('blue')">2</button>
+            <button class="simon-btn btn-green" id="btn-green" onclick="handleInput('green')">3</button>
+            <button class="simon-btn btn-yellow" id="btn-yellow" onclick="handleInput('yellow')">4</button>
+        </div>
+
+        <button class="start-btn" id="startBtn" onclick="startGame()">Start Game</button>
+    </main>
+
+    <footer>
+        </footer>
+
+    <script src="js/audio.js"></script>
+    <script src="js/transitions.js"></script>
+    <script src="js/sound.js"></script>
+    <script>
+        // --- State ---
+        let score = parseInt(localStorage.getItem('soundStartScore')) || 0;
+        document.getElementById('scoreVal').innerText = score;
+
+        const colors = ['red', 'blue', 'green', 'yellow'];
+        let sequence = [];
+        let playerIndex = 0;
+        let isPlaying = false;
+
+        const statusText = document.getElementById('statusText');
+        const board = document.getElementById('gameBoard');
+        const startBtn = document.getElementById('startBtn');
+
+        function startGame() {
+            startBtn.style.display = 'none';
+            score = 0; // Optional reset or keep accumulating
+            document.getElementById('scoreVal').innerText = score;
+            sequence = [];
+            addStep();
+        }
+
+        function addStep() {
+            // Add a random color to sequence (avoid immediate repeat)
+            let availableColors = colors;
+            if (sequence.length > 0) {
+                const lastColor = sequence[sequence.length - 1];
+                availableColors = colors.filter(c => c !== lastColor);
+            }
+            const r = availableColors[Math.floor(Math.random() * availableColors.length)];
+
+            sequence.push(r);
+            playerIndex = 0;
+
+            statusText.innerText = "Listen & Watch!";
+            board.classList.add('locked'); // Disable interaction
+
+            setTimeout(() => {
+                playSequence();
+            }, 1000);
+        }
+
+        async function playSequence() {
+            for (let i = 0; i < sequence.length; i++) {
+                const color = sequence[i];
+                await new Promise(r => setTimeout(r, 200)); // Small pause before each
+                await highlightButton(color);
+                await new Promise(r => setTimeout(r, 800)); // Longer Gap between (easier to distinguish)
+            }
+            // Sequence Done
+            statusText.innerText = "Your Turn!";
+            soundManager.speak("Your Turn!");
+            board.classList.remove('locked');
+        }
+
+        function highlightButton(color) {
+            return new Promise(resolve => {
+                const btn = document.getElementById(`btn-${color}`);
+                btn.classList.add('active');
+
+                // Play Sound
+                soundManager.speak(color); // Or a specific tone? "Red!"
+                // If tones preferred: soundManager.playTone(color);
+
+                setTimeout(() => {
+                    btn.classList.remove('active');
+                    resolve();
+                }, 800); // Longer Duration of light (was 500)
+            });
+        }
+
+        function handleInput(color) {
+            if (board.classList.contains('locked')) return;
+
+            // Flash click
+            const btn = document.getElementById(`btn-${color}`);
+            btn.classList.add('active');
+            soundManager.speak(color);
+            setTimeout(() => btn.classList.remove('active'), 200);
+
+            // Check
+            const expected = sequence[playerIndex];
+            if (color === expected) {
+                // Correct
+                playerIndex++;
+                if (playerIndex === sequence.length) {
+                    // Round Complete
+                    soundManager.playTone('correct'); // The famous Bing!
+                    fireConfetti(); // Visual Feedback
+
+                    score += 5 * sequence.length; // More points for longer seq
+                    localStorage.setItem('soundStartScore', score);
+                    document.getElementById('scoreVal').innerText = score;
+
+                    if (sequence.length >= 8) {
+                        // Already firing confetti, maybe extra fanfare?
+                        soundManager.speak("You are amazing!");
+                        setTimeout(() => {
+                            statusText.innerText = "You Won!";
+                            startBtn.style.display = 'block';
+                            startBtn.innerText = "Play Again";
+                        }, 1500);
+                        return; // End of 'level'
+                    }
+
+                    setTimeout(() => {
+                        addStep();
+                    }, 2000); // Allow time for confetti
+                }
+            } else {
+                // Wrong
+                statusText.innerText = "Oops! Try Again!";
+                soundManager.playTone('incorrect');
+
+                // Shake board?
+                board.style.transform = "translateX(5px)";
+                setTimeout(() => board.style.transform = "translateX(-5px)", 50);
+                setTimeout(() => board.style.transform = "none", 100);
+
+                // Restart from 1st sequence or just Replay current?
+                // Let's replay current for kindness
+                board.classList.add('locked');
+                setTimeout(() => {
+                    playerIndex = 0;
+                    statusText.innerText = "Watch Again...";
+                    playSequence();
+                }, 1500);
+            }
+        }
+
+        // --- CONFETTI (Shared) ---
+        const canvas = document.getElementById('confetti');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        let particles = [];
+        function fireConfetti() {
+            for (let i = 0; i < 60; i++) {
+                particles.push({
+                    x: canvas.width / 2, y: canvas.height / 2,
+                    vx: (Math.random() - 0.5) * 12, vy: (Math.random() - 1) * 12,
+                    color: `hsl(${Math.random() * 360}, 100%, 50%)`, life: 100
+                });
+            }
+            if (particles.length === 60) requestAnimationFrame(animateConfetti);
+        }
+        function animateConfetti() {
+            if (particles.length === 0) { ctx.clearRect(0, 0, canvas.width, canvas.height); return; }
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx; p.y += p.vy; p.vy += 0.2; p.life--;
+                ctx.fillStyle = p.color; ctx.fillRect(p.x, p.y, 6, 6);
+                if (p.life <= 0) particles.splice(i, 1);
+            }
+            requestAnimationFrame(animateConfetti);
+        }
+
+        // Init
+        // Auto start tutorial prompt
+        setTimeout(() => soundManager.speak("Listen and Watch!"), 1000);
+
+    </script>
+</body>
+
+</html>

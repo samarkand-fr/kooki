@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sound Start - Number Hop</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Varela+Round&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/number-line.css">
+</head>
+
+<body>
+
+    <canvas id="confetti"></canvas>
+
+    <header>
+        <div class="header-left" style="display:flex; gap:15px; align-items:center;">
+            <button class="home-btn" onclick="handleNavigation('index.html')">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                    <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                </svg>
+            </button>
+            <div
+                style="display: flex; align-items: center; gap: 12px; background: var(--bg-color); padding: 6px 12px; border-radius: 20px; box-shadow: var(--neumorph-btn);">
+                <div class="avatar"
+                    style="width: 40px; height: 40px; border-radius: 50%; overflow: hidden; border: 2px solid white; display: flex; align-items: center; justify-content: center;">
+                    <!-- Cute Girl Avatar -->
+                     <div class="avatar">
+                <img src="images/kooki.png" alt="Avatar" style="width: 100%; height: 100%; object-fit: cover;">
+                    <path d="M70,25 Q80,15 90,25 Q95,35 85,35" fill="#F06292" /> <!-- Bow R -->
+                    <circle cx="80" cy="30" r="3" fill="#E91E63" /> <!-- Bow Center -->
+                </svg>
+            </div>
+                </div>
+                <div
+                    style="font-weight: 800; color: #EC407A; font-size: 1.1rem; font-family: 'Fredoka One', cursive; letter-spacing: 1px;">
+                    Kooki</div>
+            </div>
+        </div>
+
+        <div class="score-pill">
+            <svg class="star-icon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                <path
+                    d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+            </svg>
+            <span id="scoreVal">0</span>
+        </div>
+    </header>
+
+    <main>
+        <div class="image-container">
+            <!-- Static Character for Visual Context -->
+            <svg viewBox="0 0 100 100" width="100" height="100">
+                <circle cx="50" cy="50" r="40" fill="#81C784" />
+                <circle cx="35" cy="40" r="5" fill="white" />
+                <circle cx="65" cy="40" r="5" fill="white" />
+                <circle cx="35" cy="40" r="2" fill="black" />
+                <circle cx="65" cy="40" r="2" fill="black" />
+                <path d="M40 55 Q50 65 60 55" fill="none" stroke="#2E7D32" stroke-width="3" stroke-linecap="round" />
+                <circle cx="20" cy="40" r="8" fill="#A5D6A7" />
+                <circle cx="80" cy="40" r="8" fill="#A5D6A7" />
+            </svg>
+        </div>
+
+        <div class="instruction">Help the frog hop to the next number!</div>
+
+        <button class="audio-btn" onclick="playPrompt()">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            </svg>
+        </button>
+
+        <div class="game-area">
+
+
+
+            <div class="number-line" id="numberLine">
+                <!-- Generated pads will go here -->
+                <div class="frog-marker" id="frog">
+                    <svg viewBox="0 0 100 100">
+                        <circle cx="50" cy="50" r="45" fill="#66BB6A" />
+                        <circle cx="30" cy="35" r="10" fill="white" />
+                        <circle cx="70" cy="35" r="10" fill="white" />
+                        <circle cx="30" cy="35" r="4" fill="black" />
+                        <circle cx="70" cy="35" r="4" fill="black" />
+                        <path d="M35 60 Q50 70 65 60" fill="none" stroke="#1B5E20" stroke-width="3"
+                            stroke-linecap="round" />
+                    </svg>
+                </div>
+            </div>
+
+            <div class="options-row" id="optionsRow">
+                <!-- Option buttons -->
+            </div>
+
+        </div>
+    </main>
+
+    <footer>
+        <button class="home-btn" style="opacity:0.5;" onclick="alert('Parent Locked')">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+        </button>
+    </footer>
+
+    <script src="js/audio.js"></script>
+    <script src="js/transitions.js"></script>
+    <script src="js/sound.js"></script>
+    <script>
+        // --- Game State ---
+        let score = parseInt(localStorage.getItem('soundStartScore')) || 0;
+        document.getElementById('scoreVal').innerText = score;
+
+        let currentSequence = [];
+        let missingIndex = -1;
+
+        const sequences = [
+            [1, 2, 3],
+            [2, 3, 4],
+            [3, 4, 5],
+            [4, 5, 6],
+            [5, 6, 7],
+            [6, 7, 8],
+            [7, 8, 9],
+            [8, 9, 10],
+            [1, 3, 5], // Odd skip
+            [2, 4, 6]  // Even skip
+        ];
+
+        let levelIdx = 0;
+
+        function initLevel() {
+            // Pick format: [A, B, _] or [A, _, C] or [_, B, C]
+            // We'll mostly stick to filling the Gap
+
+            // Randomly select a sequence or proceed in order
+            // For simplicity, let's proceed in order then loop with random
+            let seq = [];
+            if (levelIdx < sequences.length) {
+                seq = sequences[levelIdx];
+            } else {
+                seq = sequences[Math.floor(Math.random() * sequences.length)];
+            }
+
+            // Decide missing index (0, 1, or 2)
+            // Let's bias towards the end for early levels
+            if (levelIdx < 3) missingIndex = 2; // 1 2 _
+            else missingIndex = Math.floor(Math.random() * 3);
+
+            currentSequence = seq;
+            renderLevel();
+        }
+
+        function renderLevel() {
+            const line = document.getElementById('numberLine');
+            const optionsRow = document.getElementById('optionsRow');
+            const frog = document.getElementById('frog');
+
+            // Reset Frog
+            frog.style.transition = 'none'; // Snap back
+            frog.style.left = '0px'; // Temporary, will position properly
+            frog.style.top = '-40px';
+
+            // Render Pads
+            // Clear but keep frog
+            // We need to re-append frog after clearing HTML string
+            // OR use pure DOM creation
+            line.innerHTML = '';
+            line.appendChild(frog);
+
+            // Create 3 Pads
+            currentSequence.forEach((num, idx) => {
+                const pad = document.createElement('div');
+                pad.className = 'lily-pad';
+                pad.id = `pad-${idx}`;
+
+                if (idx === missingIndex) {
+                    pad.classList.add('empty');
+                    pad.innerText = '?';
+                    pad.dataset.correctVal = num;
+                } else {
+                    pad.innerText = num;
+                }
+
+                line.appendChild(pad);
+            });
+
+            // Calculate Frog Start Position
+            // Frog starts at the first non-empty pad before the gap? 
+            // Or just at the far left?
+            // "Help the frog hop to the next number" implies checking the gap.
+            // Let's place frog on index 0 if missing is 1 or 2.
+            // If missing is 0, place frog "off screen" or just beside 0.
+
+            requestAnimationFrame(() => {
+                const pads = document.querySelectorAll('.lily-pad');
+                const startPadIdx = missingIndex - 1;
+
+                if (startPadIdx >= 0) {
+                    moveFrogTo(startPadIdx, false);
+                } else {
+                    // Position before first pad
+                    const firstPad = pads[0];
+                    frog.style.left = (firstPad.offsetLeft - 80) + 'px';
+                }
+            });
+
+            // Generate Options
+            const correctVal = currentSequence[missingIndex];
+            // Generate distractors
+            let distractors = [];
+            while (distractors.length < 2) {
+                let r = Math.floor(Math.random() * 10) + 1;
+                if (r !== correctVal && !distractors.includes(r) && !currentSequence.includes(r)) {
+                    distractors.push(r);
+                }
+            }
+            let opts = [correctVal, ...distractors].sort(() => Math.random() - 0.5);
+
+            optionsRow.innerHTML = '';
+            opts.forEach(val => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerText = val;
+                btn.onclick = () => checkAnswer(val, btn);
+                optionsRow.appendChild(btn);
+            });
+
+            // Speak Prompt
+            setTimeout(() => {
+                playPrompt();
+            }, 500);
+        }
+
+        function moveFrogTo(idx, animated = true) {
+            const frog = document.getElementById('frog');
+            const pads = document.querySelectorAll('.lily-pad');
+            if (!pads[idx]) return;
+
+            const padRect = pads[idx].offsetLeft;
+            // Center frog: Pad width 70, Frog width 60. Center diff = 5px.
+            const centerPos = padRect + 5;
+
+            if (animated) {
+                frog.style.transition = 'left 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55), top 0.3s ease';
+                frog.classList.add('hopping');
+                setTimeout(() => frog.classList.remove('hopping'), 300);
+            }
+
+            frog.style.left = centerPos + 'px';
+        }
+
+        function playPrompt() {
+            soundManager.speak("Help the frog hop to the next number!");
+        }
+
+        function checkAnswer(val, btn) {
+            const correctVal = currentSequence[missingIndex];
+            if (val === correctVal) {
+                // Correct
+                soundManager.playTone('correct');
+                soundManager.speak(val + "! Good Job!");
+
+                // Animation: Fill pad, Hop Frog
+                const targetPad = document.getElementById(`pad-${missingIndex}`);
+                targetPad.classList.remove('empty');
+                targetPad.classList.add('filled');
+                targetPad.innerText = val;
+
+                // Hop Sequence
+                // If frog was at idx 0 and gap at 2, hop 0 -> 1 -> 2
+                // Simplified: Just hop to target
+                moveFrogTo(missingIndex, true);
+
+                // Score & Confetti
+                score += 10;
+                localStorage.setItem('soundStartScore', score);
+                document.getElementById('scoreVal').innerText = score;
+                fireConfetti();
+
+                // Next Level
+                setTimeout(() => {
+                    levelIdx++;
+                    initLevel();
+                }, 2000);
+
+            } else {
+                // Incorrect
+                soundManager.playTone('incorrect');
+                btn.classList.add('anim-wobble');
+                setTimeout(() => btn.classList.remove('anim-wobble'), 400);
+            }
+        }
+
+        // --- CONFETTI ---
+        const canvas = document.getElementById('confetti');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        let particles = [];
+
+        function fireConfetti() {
+            for (let i = 0; i < 50; i++) {
+                particles.push({
+                    x: canvas.width / 2, y: canvas.height / 2,
+                    vx: (Math.random() - 0.5) * 10, vy: (Math.random() - 1) * 10,
+                    color: `hsl(${Math.random() * 360}, 100%, 50%)`, life: 100
+                });
+            }
+            if (particles.length === 50) requestAnimationFrame(animateConfetti);
+        }
+
+        function animateConfetti() {
+            if (particles.length === 0) { ctx.clearRect(0, 0, canvas.width, canvas.height); return; }
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx; p.y += p.vy; p.vy += 0.2; p.life--;
+                ctx.fillStyle = p.color; ctx.fillRect(p.x, p.y, 6, 6);
+                if (p.life <= 0) particles.splice(i, 1);
+            }
+            requestAnimationFrame(animateConfetti);
+        }
+
+        // Start
+        window.addEventListener('load', initLevel);
+
+    </script>
+</body>
+
+</html>

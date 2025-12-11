@@ -1,0 +1,263 @@
+
+        :root {
+            --bg-color: #F3E5F5;
+            /* Light Purple bg */
+            --primary-purple: #9C27B0;
+            --primary-yellow: #FFD700;
+            --text-dark: #4A148C;
+            --text-light: #ffffff;
+
+            --shadow-light: #ffffff;
+            --shadow-dark: #E1BEE7;
+
+            --neumorph-shadow: 8px 8px 16px var(--shadow-dark), -8px -8px 16px var(--shadow-light);
+            --neumorph-inset: inset 6px 6px 12px var(--shadow-dark), -6px -6px 12px var(--shadow-light);
+            --neumorph-btn: 6px 6px 12px var(--shadow-dark), -6px -6px 12px var(--shadow-light);
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            font-family: 'Varela Round', sans-serif;
+            color: var(--text-dark);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* --- Page Transitions --- */
+        body {
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        body.page-loaded {
+            opacity: 1;
+        }
+
+        header,
+        main,
+        footer {
+            transform: translateY(30px);
+            opacity: 0;
+            transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.6s ease;
+        }
+
+        body.page-loaded header,
+        body.page-loaded main,
+        body.page-loaded footer {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        /* --- Header --- */
+        header {
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 80px;
+            z-index: 10;
+        }
+
+        .home-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: var(--bg-color);
+            box-shadow: var(--neumorph-btn);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-purple);
+            cursor: pointer;
+            border: none;
+        }
+
+        .home-btn:active {
+            box-shadow: var(--neumorph-inset);
+            transform: scale(0.95);
+        }
+
+        .score-pill {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--bg-color);
+            padding: 8px 16px;
+            border-radius: 20px;
+            box-shadow: var(--neumorph-inset);
+            color: var(--primary-purple);
+            font-weight: 800;
+            font-size: 1.2rem;
+        }
+
+        .star-icon {
+            color: var(--primary-yellow);
+            filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.1));
+        }
+
+        /* --- Main --- */
+        main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+            gap: 20px;
+        }
+
+        .instruction {
+            font-size: 1.5rem;
+            text-align: center;
+            height: 40px;
+            /* Fixed height to prevent jump */
+            font-weight: 700;
+        }
+
+        .game-board {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: 1fr 1fr;
+            gap: 20px;
+            width: 100%;
+            max-width: 320px;
+            aspect-ratio: 1;
+            padding: 10px;
+        }
+
+        .simon-btn {
+            border-radius: 25px;
+            border: none;
+            box-shadow: var(--neumorph-btn);
+            cursor: pointer;
+            transition: transform 0.1s, filter 0.2s;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Fredoka One', cursive;
+            font-size: 3rem;
+            color: rgba(255, 255, 255, 0.8);
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Button Colors */
+        .btn-red {
+            background: #E57373;
+            /* Red-300 */
+        }
+
+        .btn-blue {
+            background: #64B5F6;
+            /* Blue-300 */
+        }
+
+        .btn-green {
+            background: #81C784;
+            /* Green-300 */
+        }
+
+        .btn-yellow {
+            background: #FFF176;
+            /* Yellow-300 */
+        }
+
+        /* Highlight State */
+        .simon-btn.active {
+            filter: brightness(1.2) contrast(1.1);
+            transform: scale(0.98);
+            box-shadow: var(--neumorph-inset);
+        }
+
+        .btn-red.active {
+            background: #F44336;
+        }
+
+        .btn-blue.active {
+            background: #2196F3;
+        }
+
+        .btn-green.active {
+            background: #4CAF50;
+        }
+
+        .btn-yellow.active {
+            background: #FFEB3B;
+        }
+
+        /* Disabled State (during playback) */
+        .game-board.locked .simon-btn {
+            pointer-events: none;
+            cursor: default;
+        }
+
+        .start-btn {
+            background: var(--primary-purple);
+            color: white;
+            padding: 15px 40px;
+            border-radius: 30px;
+            border: none;
+            font-size: 1.2rem;
+            font-weight: 700;
+            box-shadow: var(--neumorph-btn);
+            cursor: pointer;
+        }
+
+        /* --- Footer --- */
+        footer {
+            height: 60px;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            padding-bottom: 15px;
+        }
+
+        /* Audio Button (Tutorial) */
+        .audio-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--primary-purple);
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: var(--neumorph-btn);
+            border: none;
+            cursor: pointer;
+            z-index: 50;
+        }
+        
+        /* Avatar Image Style */
+        .avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover; /* Ensures the image covers the circle */
+        }
+
+        /* Confetti */
+        #confetti {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+        }

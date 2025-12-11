@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sound Start - Home</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Varela+Round&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/index.css">
+</head>
+
+<body>
+
+    <canvas id="confetti"></canvas>
+
+    <div class="bg-shapes">
+        <!-- Shapes injected via JS or static -->
+        <svg class="shape" width="100" height="100"
+            style="top: 10%; left: 5%; color: #E3F2FD; animation-duration: 25s;">
+            <circle cx="50" cy="50" r="40" fill="currentColor" />
+        </svg>
+        <svg class="shape" width="80" height="80"
+            style="bottom: 15%; right: 10%; color: #FFF3E0; animation-duration: 30s; animation-direction: reverse;">
+            <polygon points="40,10 70,70 10,70" fill="currentColor" />
+        </svg>
+        <svg class="shape" width="60" height="60" style="top: 40%; right: 5%; color: #E8F5E9; animation-duration: 20s;">
+            <rect x="10" y="10" width="40" height="40" rx="10" fill="currentColor" />
+        </svg>
+    </div>
+
+    <div class="header-top">
+        <div class="profile-area">
+            <div class="avatar">
+                <img src="images/kooki.png" alt="Avatar" style="width: 100%; height: 100%; object-fit: cover;">
+                    <path d="M70,25 Q80,15 90,25 Q95,35 85,35" fill="#F06292" /> <!-- Bow R -->
+                    <circle cx="80" cy="30" r="3" fill="#E91E63" /> <!-- Bow Center -->
+                </svg>
+            </div>
+            <div
+                style="font-weight: 800; color: #EC407A; font-size: 1.1rem; font-family: 'Fredoka One', cursive; letter-spacing: 1px;">
+                Kooki</div>
+        </div>
+        <div class="score-pill">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" color="#FFD700">
+                <path
+                    d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+            </svg>
+            <span id="homeScore">0</span>
+        </div>
+    </div>
+
+    <div class="brand-area">
+        <div class="mascot" id="mascot" onclick="triggerMascot()">
+            <svg viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="45" fill="#4AA4F7" />
+                <circle cx="50" cy="55" r="30" fill="#E3F2FD" />
+                <g transform="translate(0, 5)">
+                    <circle cx="35" cy="40" r="12" fill="white" />
+                    <circle cx="65" cy="40" r="12" fill="white" />
+                    <circle class="eye" cx="35" cy="40" r="5" fill="#333" />
+                    <circle class="eye" cx="65" cy="40" r="5" fill="#333" />
+                </g>
+                <polygon points="50,55 45,45 55,45" fill="#FFD700" />
+            </svg>
+            <div class="speech-bubble" id="speechBubble">Hi Kooki!</div>
+        </div>
+        <h1 onclick="triggerMascot()">Sound Start</h1>
+    </div>
+
+    <div class="mode-container">
+        <!-- Words Button -->
+        <button class="mode-btn btn-words" onclick="handleNavigation('phonics.html')">
+            <div class="mode-icon">
+                ABC
+            </div>
+            <div class="mode-info">
+                <span class="mode-title">Words</span>
+                <span class="mode-desc">Learn Play Read!</span>
+            </div>
+        </button>
+
+        <!-- Numbers Button -->
+        <button class="mode-btn btn-numbers" onclick="handleNavigation('numbers.html')">
+            <div class="mode-icon">
+                123
+            </div>
+            <div class="mode-info">
+                <span class="mode-title">Numbers</span>
+                <span class="mode-desc">Count & Match!</span>
+            </div>
+        </button>
+
+        <!-- Shapes Button -->
+        <button class="mode-btn btn-shapes" onclick="handleNavigation('shapes.html')">
+            <div class="mode-icon">
+                <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <path d="M12 6 L12 18 M6 12 L18 12" stroke="none" transform="rotate(45 12 12)" />
+                    <!-- Abstract geometric feel -->
+                    <rect x="7" y="7" width="10" height="10" stroke="white" />
+                </svg>
+            </div>
+            <div class="mode-info">
+                <span class="mode-title">Shapes</span>
+                <span class="mode-desc">Find & Color!</span>
+            </div>
+        </button>
+
+        <!-- Rhymes Button -->
+        <button class="mode-btn btn-rhymes" onclick="handleNavigation('rhymes.html')">
+            <div class="mode-icon">
+                <svg width="35" height="35" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 18V5l12-2v13"></path>
+                    <circle cx="6" cy="18" r="3"></circle>
+                    <circle cx="18" cy="16" r="3"></circle>
+                </svg>
+            </div>
+            <div class="mode-info">
+                <span class="mode-title">Rhymes</span>
+                <span class="mode-desc">Listen & Match!</span>
+            </div>
+        </button>
+
+        <!-- Number Hop Button -->
+        <button class="mode-btn btn-number-hop" onclick="handleNavigation('number-line.html')">
+            <div class="mode-icon">
+                <svg width="35" height="35" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="4" y1="19" x2="20" y2="19"></line>
+                    <polyline points="4 15 8 9 12 11 16 6 20 15"></polyline>
+                </svg>
+            </div>
+            <div class="mode-info">
+                <span class="mode-title">Num Hop</span>
+                <span class="mode-desc">Skip & Count!</span>
+            </div>
+        </button>
+
+        <!-- Memory Button -->
+        <button class="mode-btn btn-memory" onclick="handleNavigation('memory.html')">
+            <div class="mode-icon">
+                <svg width="35" height="35" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 18h6"></path>
+                    <path d="M10 22h4"></path>
+                    <path d="M12 2v1"></path>
+                    <path d="M12 7v.01"></path>
+                    <path d="M12 11v.01"></path>
+                    <rect x="8" y="4" width="8" height="12" rx="4"></rect>
+                    <path
+                        d="M12 2a7 7 0 0 0-7 7 c0 2.5 1.5 5 4.5 5.5V18a2.5 2.5 0 0 0 5 0v-3.5C17.5 14 19 11.5 19 9a7 7 0 0 0-7-7z">
+                    </path>
+                </svg> <!-- Lightbulb-ish -->
+            </div>
+            <div class="mode-info">
+                <span class="mode-title">Memory</span>
+                <span class="mode-desc">Listen & Repeat!</span>
+            </div>
+        </button>
+    </div>
+
+    <footer>
+        <!-- Footer cleaned as requested -->
+    </footer>
+
+    <script src="js/audio.js"></script>
+    <script src="js/transitions.js"></script>
+    <script src="js/sound.js"></script>
+    <script>
+        // Load Score
+        const savedScore = parseInt(localStorage.getItem('soundStartScore')) || 0;
+        document.getElementById('homeScore').innerText = savedScore;
+
+        // Mascot Interaction
+        const phrases = [
+            "Let's Play!",
+            "You're a Star!",
+            "Ready?",
+            "Go Kooki!",
+            "Fun Time!",
+            "Look at you!"
+        ];
+
+        function triggerMascot() {
+            const mascot = document.getElementById('mascot');
+            const bubble = document.getElementById('speechBubble');
+
+            // Animation
+            mascot.classList.remove('animating');
+            void mascot.offsetWidth; // trigger reflow
+            mascot.classList.add('animating');
+
+            // Colors
+            const colors = ['#4AA4F7', '#FF9800', '#9C27B0', '#4CAF50', '#F44336'];
+            const randomColor = colors[Math.floor(Math.random() * colors.length)];
+            bubble.style.color = randomColor;
+
+            // Speech
+            const text = phrases[Math.floor(Math.random() * phrases.length)];
+            bubble.innerText = text;
+            bubble.classList.add('show');
+
+            // Speak!
+            soundManager.playTone('pop'); // Click sound
+            soundManager.speak(text);
+
+            setTimeout(() => {
+                bubble.classList.remove('show');
+            }, 2000);
+        }
+
+        // Confetti Celebration
+        const canvas = document.getElementById('confetti');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        let particles = [];
+
+        function fireConfetti() {
+            for (let i = 0; i < 50; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: -10, // Start above
+                    vx: (Math.random() - 0.5) * 5,
+                    vy: (Math.random() * 5) + 2,
+                    color: `hsl(${Math.random() * 360}, 100%, 70%)`,
+                    life: 150
+                });
+            }
+            requestAnimationFrame(animateConfetti);
+        }
+
+        function animateConfetti() {
+            if (particles.length === 0) {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                return;
+            }
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life--;
+
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+                ctx.fill();
+
+                if (p.life <= 0 || p.y > canvas.height) particles.splice(i, 1);
+            }
+            if (particles.length > 0) requestAnimationFrame(animateConfetti);
+        }
+
+        // Trigger confetti on load if returning with progress
+        if (savedScore > 0) {
+            soundManager.playTone('correct'); // Celebration sound
+            fireConfetti();
+        }
+
+    </script>
+
+</body>
+
+</html>
