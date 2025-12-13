@@ -194,7 +194,7 @@
             width: 60px;
             height: 60px;
             position: absolute;
-            top: -40px;
+            top: -65px;
             left: 0;
             /* Will be set dynamically */
             transition: left 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55), top 0.3s ease;

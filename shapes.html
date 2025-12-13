@@ -4,11 +4,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sound Start - Shapes & Colors</title>
+    <title>Kooki Land - Shapes & Colors</title>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;700&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="css/shapes.css">
-   
+
 </head>
 
 <body>
@@ -23,17 +23,17 @@
                     <polyline points="9 22 9 12 15 12 15 22"></polyline>
                 </svg>
             </button>
-          <div class="profile-area">
-            <div class="avatar">
-                <img src="images/kooki.png" alt="Avatar" style="width: 100%; height: 100%; object-fit: cover;">
+            <div class="profile-area">
+                <div class="avatar">
+                    <img src="images/kooki.png" alt="Avatar" style="width: 100%; height: 100%; object-fit: cover;">
                     <path d="M70,25 Q80,15 90,25 Q95,35 85,35" fill="#F06292" /> <!-- Bow R -->
                     <circle cx="80" cy="30" r="3" fill="#E91E63" /> <!-- Bow Center -->
-                </svg>
+                    </svg>
+                </div>
+                <div
+                    style="font-weight: 800; color: #EC407A; font-size: 1.1rem; font-family: 'Fredoka One', cursive; letter-spacing: 1px;">
+                    Kooki</div>
             </div>
-            <div
-                style="font-weight: 800; color: #EC407A; font-size: 1.1rem; font-family: 'Fredoka One', cursive; letter-spacing: 1px;">
-                Kooki</div>
-        </div>
         </div>
         <div class="score-pill">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" color="#FFD700">
@@ -54,206 +54,12 @@
         </div>
     </main>
 
+
     <script src="js/audio.js"></script>
     <script src="js/transitions.js"></script>
-    <script>
-        // --- DATA ---
-        // Level Data: Target is the one to find. Distractors are others shown.
-        // Shape IDs: circle, square, triangle, star, heart, pentagon
-        // Colors: red, blue, green, yellow, purple, orange
-
-        const shapes = {
-            circle: (color) => `<circle cx="50" cy="50" r="40" fill="${color}" />`,
-            square: (color) => `<rect x="15" y="15" width="70" height="70" fill="${color}" rx="10" />`,
-            triangle: (color) => `<polygon points="50,15 90,85 10,85" fill="${color}" rx="5" stroke-linejoin="round" stroke-width="5" stroke="${color}"/>`,
-            star: (color) => `<polygon points="50,10 61,40 95,40 67,60 78,90 50,70 22,90 33,60 5,40 39,40" fill="${color}" stroke-linejoin="round" stroke-width="5" stroke="${color}"/>`
-        };
-
-        const colors = {
-            red: '#FF5252',
-            blue: '#448AFF',
-            green: '#69F0AE',
-            yellow: '#FFD740',
-            purple: '#E040FB',
-            orange: '#FFAB40'
-        };
-
-        const levels = [
-            { target: { shape: 'circle', color: 'red' }, distractors: [{ shape: 'square', color: 'blue' }, { shape: 'triangle', color: 'green' }, { shape: 'star', color: 'yellow' }] },
-            { target: { shape: 'square', color: 'blue' }, distractors: [{ shape: 'circle', color: 'red' }, { shape: 'triangle', color: 'orange' }, { shape: 'star', color: 'purple' }] },
-            { target: { shape: 'triangle', color: 'green' }, distractors: [{ shape: 'square', color: 'yellow' }, { shape: 'circle', color: 'purple' }, { shape: 'star', color: 'red' }] },
-            { target: { shape: 'star', color: 'yellow' }, distractors: [{ shape: 'circle', color: 'blue' }, { shape: 'square', color: 'green' }, { shape: 'triangle', color: 'orange' }] },
-            { target: { shape: 'circle', color: 'purple' }, distractors: [{ shape: 'star', color: 'red' }, { shape: 'triangle', color: 'blue' }, { shape: 'square', color: 'green' }] },
-            { target: { shape: 'square', color: 'orange' }, distractors: [{ shape: 'circle', color: 'yellow' }, { shape: 'star', color: 'purple' }, { shape: 'triangle', color: 'red' }] },
-            { target: { shape: 'triangle', color: 'red' }, distractors: [{ shape: 'square', color: 'blue' }, { shape: 'circle', color: 'green' }, { shape: 'star', color: 'orange' }] },
-            { target: { shape: 'star', color: 'blue' }, distractors: [{ shape: 'circle', color: 'yellow' }, { shape: 'triangle', color: 'purple' }, { shape: 'square', color: 'red' }] },
-            { target: { shape: 'circle', color: 'green' }, distractors: [{ shape: 'triangle', color: 'orange' }, { shape: 'square', color: 'yellow' }, { shape: 'star', color: 'blue' }] },
-            { target: { shape: 'square', color: 'purple' }, distractors: [{ shape: 'star', color: 'green' }, { shape: 'triangle', color: 'red' }, { shape: 'circle', color: 'orange' }] }
-        ];
-
-        // --- STATE ---
-        let currentLevelIdx = 0;
-        let score = parseInt(localStorage.getItem('soundStartScore')) || 0;
-        const grid = document.getElementById('shapesGrid');
-        const scoreEl = document.getElementById('scoreVal');
-        const confettiCanvas = document.getElementById('confetti');
-
-        scoreEl.innerText = score;
-
-        function initGame() {
-            loadLevel(currentLevelIdx);
-        }
-
-        function loadLevel(idx) {
-            if (idx >= levels.length) {
-                showGameOver();
-                return;
-            }
-
-            const level = levels[idx];
-            grid.innerHTML = ''; // Clear grid
-
-            // Combine target and distractors
-            let options = [level.target, ...level.distractors];
-            // Shuffle
-            options = options.sort(() => Math.random() - 0.5);
-
-            // Render Options
-            options.forEach((opt, index) => {
-                const btn = document.createElement('button');
-                btn.className = 'shape-btn';
-                btn.innerHTML = `<svg class="shape-svg" viewBox="0 0 100 100">${shapes[opt.shape](colors[opt.color])}</svg>`;
-
-                // Entrance Animation
-                btn.style.opacity = '0';
-                btn.style.transform = 'scale(0.8)';
-                setTimeout(() => {
-                    btn.style.transition = 'all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)';
-                    btn.style.opacity = '1';
-                    btn.style.transform = 'scale(1)';
-                }, index * 100);
-
-                btn.onclick = () => handleChoice(opt, level.target, btn);
-                grid.appendChild(btn);
-            });
-
-            // Play Instruction
-            const instruction = `Find the ${level.target.color} ${level.target.shape}!`;
-            setTimeout(() => {
-                soundManager.speak(instruction);
-            }, 600);
-        }
-
-        function handleChoice(selected, target, btn) {
-            if (selected.shape === target.shape && selected.color === target.color) {
-                // Correct
-                btn.classList.add('correct-anim');
-                soundManager.playTone('correct');
-                soundManager.speak("Correct!", false);
-
-                score += 10;
-                localStorage.setItem('soundStartScore', score);
-                scoreEl.innerText = score;
-                fireConfetti();
-
-                setTimeout(() => {
-                    currentLevelIdx++;
-                    loadLevel(currentLevelIdx);
-                }, 1500);
-            } else {
-                // Incorrect
-                btn.classList.add('shake-anim');
-                soundManager.playTone('incorrect');
-                setTimeout(() => btn.classList.remove('shake-anim'), 500);
-            }
-        }
-
-        function showGameOver() {
-            soundManager.playTone('correct');
-            soundManager.speak("You found all the shapes! Amazing!", false);
-            const card = document.querySelector('.game-card');
-            card.innerHTML = `
-                <div style="text-align: center; padding: 20px;">
-                    <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#9C27B0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path>
-                    </svg>
-                    <h2 style="color:var(--primary-purple)">Shape Master!</h2>
-                    <p style="font-size: 1.2rem; color: #4A5568;">You found all the Shapes!</p>
-                    <button onclick="location.reload()" style="
-                        background: var(--primary-purple);
-                        color: white;
-                        border: none;
-                        padding: 12px 24px;
-                        border-radius: 50px;
-                        font-family: inherit;
-                        font-size: 1.2rem;
-                        font-weight: bold;
-                        cursor: pointer;
-                        box-shadow: 4px 4px 10px rgba(156, 39, 176, 0.4);
-                        margin-top: 20px;
-                    ">Play Again</button>
-                    <button onclick="handleNavigation('index.html')" style="
-                        background: var(--bg-color);
-                        color: var(--primary-purple);
-                        border: none;
-                        padding: 12px 24px;
-                        border-radius: 50px;
-                        font-family: inherit;
-                        font-size: 1.2rem;
-                        font-weight: bold;
-                        cursor: pointer;
-                        box-shadow: 4px 4px 10px rgba(156, 39, 176, 0.2);
-                        margin-top: 10px;
-                        width: 100%;
-                    ">Back Home</button>
-                </div>
-             `;
-        }
-
-        // --- CONFETTI ---
-        const ctx = confettiCanvas.getContext('2d');
-        confettiCanvas.width = window.innerWidth;
-        confettiCanvas.height = window.innerHeight;
-        let particles = [];
-
-        function fireConfetti() {
-            for (let i = 0; i < 50; i++) {
-                particles.push({
-                    x: confettiCanvas.width / 2,
-                    y: confettiCanvas.height / 2,
-                    vx: (Math.random() - 0.5) * 10,
-                    vy: (Math.random() - 1) * 10,
-                    color: `hsl(${Math.random() * 360}, 100%, 50%)`,
-                    life: 100
-                });
-            }
-            if (particles.length === 50) requestAnimationFrame(animateConfetti);
-        }
-
-        function animateConfetti() {
-            if (particles.length === 0) {
-                ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
-                return;
-            }
-
-            ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
-            for (let i = particles.length - 1; i >= 0; i--) {
-                const p = particles[i];
-                p.x += p.vx;
-                p.y += p.vy;
-                p.vy += 0.2; // gravity
-                p.life--;
-
-                ctx.fillStyle = p.color;
-                ctx.fillRect(p.x, p.y, 6, 6);
-
-                if (p.life <= 0) particles.splice(i, 1);
-            }
-            requestAnimationFrame(animateConfetti);
-        }
-
-        initGame();
-    </script>
-</body>
-
-</html>
+    <script src="js/confetti.js"></script>
+    <script src="js/shapes/shapesData.js"></script>
+    <script src="js/shapes/shapesState.js"></script>
+    <script src="js/shapes/shapesUI.js"></script>
+    <script src="js/shapes/shapesLogic.js"></script>
+    <script src="js/shapes/shapesInit.js"></script>

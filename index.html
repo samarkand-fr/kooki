@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Sound Start - Home</title>
+    <title>Kooki Land - Home</title>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Varela+Round&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/index.css">
 </head>
@@ -32,8 +32,8 @@
         <div class="profile-area">
             <div class="avatar">
                 <img src="images/kooki.png" alt="Avatar" style="width: 100%; height: 100%; object-fit: cover;">
-                    <path d="M70,25 Q80,15 90,25 Q95,35 85,35" fill="#F06292" /> <!-- Bow R -->
-                    <circle cx="80" cy="30" r="3" fill="#E91E63" /> <!-- Bow Center -->
+                <path d="M70,25 Q80,15 90,25 Q95,35 85,35" fill="#F06292" /> <!-- Bow R -->
+                <circle cx="80" cy="30" r="3" fill="#E91E63" /> <!-- Bow Center -->
                 </svg>
             </div>
             <div
@@ -64,7 +64,7 @@
             </svg>
             <div class="speech-bubble" id="speechBubble">Hi Kooki!</div>
         </div>
-        <h1 onclick="triggerMascot()">Sound Start</h1>
+        <h1 onclick="triggerMascot()">Kooki Land</h1>
     </div>
 
     <div class="mode-container">
@@ -168,100 +168,12 @@
     <script src="js/audio.js"></script>
     <script src="js/transitions.js"></script>
     <script src="js/sound.js"></script>
-    <script>
-        // Load Score
-        const savedScore = parseInt(localStorage.getItem('soundStartScore')) || 0;
-        document.getElementById('homeScore').innerText = savedScore;
+    <script src="js/score.js"></script>
+    <script src="js/mascot.js"></script>
+    <script src="js/confetti.js"></script>
+    <!-- Order matters because home.js depends on the others. -->
+    <script src="js/home.js"></script>
 
-        // Mascot Interaction
-        const phrases = [
-            "Let's Play!",
-            "You're a Star!",
-            "Ready?",
-            "Go Kooki!",
-            "Fun Time!",
-            "Look at you!"
-        ];
-
-        function triggerMascot() {
-            const mascot = document.getElementById('mascot');
-            const bubble = document.getElementById('speechBubble');
-
-            // Animation
-            mascot.classList.remove('animating');
-            void mascot.offsetWidth; // trigger reflow
-            mascot.classList.add('animating');
-
-            // Colors
-            const colors = ['#4AA4F7', '#FF9800', '#9C27B0', '#4CAF50', '#F44336'];
-            const randomColor = colors[Math.floor(Math.random() * colors.length)];
-            bubble.style.color = randomColor;
-
-            // Speech
-            const text = phrases[Math.floor(Math.random() * phrases.length)];
-            bubble.innerText = text;
-            bubble.classList.add('show');
-
-            // Speak!
-            soundManager.playTone('pop'); // Click sound
-            soundManager.speak(text);
-
-            setTimeout(() => {
-                bubble.classList.remove('show');
-            }, 2000);
-        }
-
-        // Confetti Celebration
-        const canvas = document.getElementById('confetti');
-        const ctx = canvas.getContext('2d');
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
-        let particles = [];
-
-        function fireConfetti() {
-            for (let i = 0; i < 50; i++) {
-                particles.push({
-                    x: Math.random() * canvas.width,
-                    y: -10, // Start above
-                    vx: (Math.random() - 0.5) * 5,
-                    vy: (Math.random() * 5) + 2,
-                    color: `hsl(${Math.random() * 360}, 100%, 70%)`,
-                    life: 150
-                });
-            }
-            requestAnimationFrame(animateConfetti);
-        }
-
-        function animateConfetti() {
-            if (particles.length === 0) {
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
-                return;
-            }
-
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            for (let i = particles.length - 1; i >= 0; i--) {
-                const p = particles[i];
-                p.x += p.vx;
-                p.y += p.vy;
-                p.life--;
-
-                ctx.fillStyle = p.color;
-                ctx.beginPath();
-                ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
-                ctx.fill();
-
-                if (p.life <= 0 || p.y > canvas.height) particles.splice(i, 1);
-            }
-            if (particles.length > 0) requestAnimationFrame(animateConfetti);
-        }
-
-        // Trigger confetti on load if returning with progress
-        if (savedScore > 0) {
-            soundManager.playTone('correct'); // Celebration sound
-            fireConfetti();
-        }
-
-    </script>
 
 </body>
 

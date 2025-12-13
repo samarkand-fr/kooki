@@ -1,54 +1,60 @@
-# 🔊 KOOKI  Focused Phonics & Numeracy App
+# 🎀 Kooki Land - Fun Learning for Kids
 
 ## 🎯 Project Summary
 
-**KOOKI** is a highly focused, single-page educational mobile application prototype designed for early elementary school children (ages 5-8). It uses a clean, neomorphic interface and rich audio feedback to teach foundational phonological awareness and numeracy skills.
+**Kooki Land**  is a highly focused, single-page educational mobile web app designed for early elementary school children. It features a clean, neumorphic interface and rich audio feedback to teach foundational phonological awareness and numeracy skills. The app is built with a modular vanilla JavaScript architecture, ensuring high performance and maintainability.
 
+## ✨ Core Features & Games
 
+The app contains six primary learning activities:
 
-## ✨ Core Features & Learning Modules
-
-The app contains six primary learning activities, balanced between literacy and numeracy foundations:
-
-| Category | Skill Focus | Example Activities |
+| Module | Game Name | Educational Focus |
 | :--- | :--- | :--- |
-| **Word Phonics** (Literacy) | Sound isolation, blending (CVC), digraphs, and auditory rhyming. | **CVC Builder** (Fill-in-the-Blank), **Rhyme Time**, **Finish the Sound!** (Digraphs) |
-| **Number Phonics** (Numeracy) | Quantity recognition, sequencing, comparison (more/less), and auditory memory. | **Count & Match**, **Number Line Hop**, **Memory Mixer** (Auditory Sequence) |
+| **Phonics** | **Phonics Fun** | CVC words, sound isolation, and blending. |
+| **Rhymes** | **Rhyme Time** | Auditory rhyming and word retrieval. |
+| **Numbers** | **Match the Number** | Quantity recognition and counting (1-10). |
+| **Shapes** | **Shapes & Colors** | Visual recognition of shapes and colors. |
+| **Number Line** | **Number Hop** | Sequencing and identifying missing numbers. |
+| **Memory** | **Memory Match** | Auditory and visual sequence memory. |
 
-## ⚙️ Technology Stack
+## ⚙️ Technical Architecture
 
-This project is a functional frontend proof-of-concept (POC) that demonstrates the core UI/UX and game logic.
+This project uses a **Component-Based Architecture** with Vanilla JavaScript (ES6+). Each game is encapsulated in its own module directory with strict separation of concerns:
 
-* **HTML5 & CSS3:** Used for the application structure and styling.
-* **Design:** Features a modern, tactile **Neumorphic/Soft-Skeuomorphic** aesthetic suitable for children.
-* **JavaScript:** Manages all game logic, audio playback, sequencing, and state management (Star Score/Progress).
-* **Platform:** Designed to be highly responsive and touch-friendly for mobile/tablet devices.
+*   **Structure:**
+    *   `js/[game]/[game]Data.js` - Static data (levels, questions, SVGs).
+    *   `js/[game]/[game]State.js` - State management (score, current level).
+    *   `js/[game]/[game]Logic.js` - Core game mechanics and rules.
+    *   `js/[game]/[game]UI.js` - DOM manipulation and rendering.
+    *   `js/[game]/[game]Init.js` - Entry point and initialization.
+
+*   **Shared Utilities:**
+    *   `js/audio.js` - Centralized audio manager (Speech Synthesis + SFX).
+    *   `js/confetti.js` - Custom physics-based particle system.
+    *   `js/transitions.js` - Smooth page navigation.
 
 ## 🚀 Getting Started
-
-To view and interact with the prototype locally:
 
 1.  **Clone the Repository:**
     ```bash
     git clone https://github.com/samarkand-fr/kooki.git
-    ```
-2.  **Navigate to the Directory:**
-    ```bash
     cd kooki
     ```
-3.  **Open the File:** Open `index.html` directly in your web browser, or use a local development server (like VS Code's Live Server extension) for optimal performance and audio playback.
+2.  **Run Locally:**
+    Open `index.html` in your browser. For the best experience (especially audio), use a local development server:
+    ```bash
+    npx serve
+    # OR using Python
+    python3 -m http.server
+    ```
 
-## 🎨 Design Principles (UX/UI for Kids)
+## 🎨 Design Principles
 
-The design emphasizes the following UX principles tailored for children:
-
-* **Simplicity:** Minimal navigation, maximum content focus.
-* **Large Tap Targets:** Generous spacing and sizing to forgive imprecise taps.
-* **Instant Feedback:** Immediate sound effects, color changes, and celebratory animations upon correct actions.
-* **Gamification:** Use of persistent Star Score and visually rewarding success animations.
+*   **Neumorphism:** Soft, tactile UI elements that feel like pressing real buttons.
+*   **Mobile-First:** optimized for touch interactions.
+*   **Positive Reinforcement:** Constant audio-visual feedback (Confetti, "Good job!", Stars).
+*   **Child-Friendly:** No locked features in the main UI, simple navigation.
 
 ## 🤝 Contribution
 
-[Optional: Add a section detailing how others can contribute, report bugs, or suggest features.]
-
----
+Contributions are welcome! Please follow the existing modular pattern when adding new games.
