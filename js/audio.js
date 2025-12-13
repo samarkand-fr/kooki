@@ -27,19 +27,45 @@ class SoundManager {
 
         const utterance = new SpeechSynthesisUtterance(text);
 
-        // Try to select a pleasant voice (English)
-        // Prefer 'Google US English', 'Samantha', or similar if available
-        const preferredVoice = this.voices.find(voice =>
-            (voice.name.includes("Google US English") || voice.name.includes("Samantha")) && voice.lang.includes("en")
+        // CRITICAL: Explicitly set the language to English (US) to prevent OS default fallback
+        utterance.lang = 'en-US';
+
+        // Robust Voice Selection Strategy
+        let selectedVoice = null;
+
+        // 1. Priority: Known good female voices (Mac/Chrome/Win)
+        const preferredNames = [
+            "Samantha",           // Mac (Female)
+            "Google US English",  // Chrome (Female)
+            "Microsoft Zira",     // Windows (Female)
+            "Victoria"            // Mac (Female)
+        ];
+
+        selectedVoice = this.voices.find(voice =>
+            preferredNames.some(name => voice.name.includes(name))
         );
 
-        if (preferredVoice) {
-            utterance.voice = preferredVoice;
+        // 2. Fallback: Any 'en-US' voice
+        if (!selectedVoice) {
+            selectedVoice = this.voices.find(voice => voice.lang === 'en-US');
         }
 
-        // Adjust pitch and rate for a friendlier tone
-        utterance.pitch = 1.2; // Slightly higher
-        utterance.rate = 1.0;  // Normal speed
+        // 3. Fallback: Any English voice (en-GB, etc.)
+        if (!selectedVoice) {
+            selectedVoice = this.voices.find(voice => voice.lang.startsWith('en'));
+        }
+
+        // Apply the selected voice if found
+        if (selectedVoice) {
+            utterance.voice = selectedVoice;
+            // console.log("Voice selected:", selectedVoice.name);
+        } else {
+            // console.warn("No English voice found. Using system default logic but forcing en-US lang.");
+        }
+
+        // Adjust pitch and rate for a friendlier, child-like tone
+        utterance.pitch = 1.1; // Slightly higher
+        utterance.rate = 0.9;  // Slightly slower for clarity
 
         this.synth.speak(utterance);
     }
